@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <data>
+        <variable
+            name="item"
+            type="com.topjohnwu.magisk.ui.module.AutoHideSyncItem" />
+        <variable
+            name="viewModel"
+            type="com.topjohnwu.magisk.ui.module.ModuleViewModel" />
+    </data>
+
+    <com.google.android.material.card.MaterialCardView
+        style="@style/WidgetFoundation.Card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/l1">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Auto Hide Root (ReZygisk + HMA-OSS + Integrity-Box)"
+                android:textAppearance="@style/AppearanceFoundation.Body"
+                android:textColor="?colorPrimary"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/auto_hide_sync_summary"
+                android:textAppearance="@style/AppearanceFoundation.Caption.Variant" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/l_75"
+                android:orientation="horizontal">
+
+                <Button
+                    style="@style/WidgetFoundation.Button"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:enabled="@{!item.busy}"
+                    android:onClick="@{() -> viewModel.oneTapAutoHidePressed(item)}"
+                    android:text="@{item.installed ? @string/auto_hide_remove_all : @string/auto_hide_install_all}"
+                    android:textAllCaps="false"
+                    android:textSize="12sp" />
+
+                <Button
+                    style="@style/WidgetFoundation.Button.Outlined"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/l_50"
+                    android:onClick="@{() -> viewModel.syncAutoHidePressed()}"
+                    android:text="Sync HMA"
+                    android:textAllCaps="false"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+    </com.google.android.material.card.MaterialCardView>
+</layout>

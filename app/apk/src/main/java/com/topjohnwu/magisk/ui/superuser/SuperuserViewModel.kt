@@ -23,7 +23,11 @@ import com.topjohnwu.magisk.databinding.diffList
 import com.topjohnwu.magisk.databinding.set
 import com.topjohnwu.magisk.dialog.SuperuserRevokeDialog
 import com.topjohnwu.magisk.events.AuthEvent
+import com.topjohnwu.magisk.events.DialogBuilder
 import com.topjohnwu.magisk.events.SnackbarEvent
+import com.topjohnwu.magisk.utils.AutoHideRootHelper
+import com.topjohnwu.magisk.view.MagiskDialog
+import android.content.pm.ApplicationInfo
 import com.topjohnwu.magisk.utils.asText
 import com.topjohnwu.magisk.view.TextItem
 import kotlinx.coroutines.Dispatchers
@@ -106,9 +110,64 @@ class SuperuserViewModel(
 
     // ---
 
+
+    fun onAddAppPressed() {
+        viewModelScope.launch {
+            val candidates = withContext(Dispatchers.IO) {
+                val pm = AppContext.packageManager
+                val existingUids = db.fetchAll()
+                    .filter { it.policy == SuPolicy.ALLOW }
+                    .map { it.uid }
+                    .toHashSet()
+                val myUid = AppContext.applicationInfo.uid
+                pm.getInstalledApplications(0)
+                    .asSequence()
+                    .filter { it.uid != myUid && !existingUids.contains(it.uid) }
+                    .filter { (it.flags and ApplicationInfo.FLAG_SYSTEM) == 0 || pm.getLaunchIntentForPackage(it.packageName) != null }
+                    .distinctBy { it.uid }
+                    .map { it to it.getLabel(pm) }
+                    .sortedBy { it.second.lowercase(Locale.ROOT) }
+                    .toList()
+            }
+
+            if (candidates.isEmpty()) {
+                SnackbarEvent(R.string.su_add_empty).publish()
+                return@launch
+            }
+
+            val labels = candidates.map { "${it.second} (${it.first.packageName})" }.toTypedArray()
+            object : DialogBuilder {
+                override fun build(dialog: MagiskDialog) {
+                    dialog.apply {
+                        setTitle(R.string.su_add_app)
+                        setListItems(labels) { pos ->
+                            val selected = candidates[pos].first
+                            viewModelScope.launch {
+                                withContext(Dispatchers.IO) {
+                                    db.update(
+                                        SuPolicy(
+                                            uid = selected.uid,
+                                            policy = SuPolicy.ALLOW,
+                                            until = 0L,
+                                            logging = true,
+                                            notification = false
+                                        )
+                                    )
+                                    AutoHideRootHelper.syncHmaConfig(db)
+                                }
+                                doLoadWork()
+                            }
+                        }
+                    }
+                }
+            }.show()
+        }
+    }
+
     fun deletePressed(item: PolicyRvItem) {
         fun updateState() = viewModelScope.launch {
             db.delete(item.item.uid)
+            AutoHideRootHelper.syncHmaConfig(db)
             val list = ArrayList(itemsPolicies)
             list.removeAll { it.item.uid == item.item.uid }
             itemsPolicies.update(list)
@@ -163,6 +222,7 @@ class SuperuserViewModel(
                 val res = if (enable) R.string.su_snack_grant else R.string.su_snack_deny
                 item.item.policy = if (enable) SuPolicy.ALLOW else SuPolicy.DENY
                 db.update(item.item)
+                AutoHideRootHelper.syncHmaConfig(db)
                 items.forEach {
                     it.notifyPropertyChanged(BR.enabled)
                 }

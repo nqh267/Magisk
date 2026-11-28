@@ -52,6 +52,21 @@
 
         </LinearLayout>
 
+
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/fab_add_su"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="20dp"
+            android:layout_marginBottom="84dp"
+            android:contentDescription="@string/su_add_app"
+            android:onClick="@{() -> viewModel.onAddAppPressed()}"
+            app:backgroundTint="?colorPrimary"
+            app:elevation="2dp"
+            app:srcCompat="@android:drawable/ic_input_add"
+            app:tint="?colorOnPrimary" />
+
     </FrameLayout>
 
 </layout>

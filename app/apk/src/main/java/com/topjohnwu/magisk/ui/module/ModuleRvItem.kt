@@ -18,6 +18,32 @@ object InstallModule : RvItem(), DiffItem<InstallModule> {
     override val layoutRes = R.layout.item_module_download
 }
 
+class AutoHideSyncItem(
+    installed: Boolean = false
+) : ObservableRvItem(), DiffItem<AutoHideSyncItem> {
+    override val layoutRes = R.layout.item_auto_hide_action
+
+    @get:Bindable
+    var installed = installed
+        set(value) = set(value, field, { field = it }, BR.installed)
+
+    @get:Bindable
+    var busy = false
+        set(value) = set(value, field, { field = it }, BR.busy)
+
+    override fun itemSameAs(other: AutoHideSyncItem) = true
+}
+
+data class AutoHideModuleItem(
+    val id: String,
+    val title: String,
+    val subtitle: String,
+    val githubRepo: String
+) : RvItem(), DiffItem<AutoHideModuleItem> {
+    override val layoutRes = R.layout.item_auto_hide_module
+    override fun itemSameAs(other: AutoHideModuleItem) = id == other.id
+}
+
 class LocalModuleRvItem(
     override val item: LocalModule
 ) : ObservableRvItem(), DiffItem<LocalModuleRvItem>, ItemWrapper<LocalModule> {

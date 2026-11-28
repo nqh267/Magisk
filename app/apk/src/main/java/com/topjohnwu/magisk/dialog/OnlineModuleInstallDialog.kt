@@ -16,6 +16,7 @@ class OnlineModuleInstallDialog(private val item: OnlineModule) : MarkDownDialog
     private val svc get() = ServiceLocator.networkService
 
     override suspend fun getMarkdownText(): String {
+        if (item.changelog.isBlank()) return "**${item.name}** (${item.version})\n\nSẵn sàng tải và cài đặt từ GitHub Releases."
         val str = svc.fetchString(item.changelog)
         return if (str.length > 1000) str.substring(0, 1000) else str
     }

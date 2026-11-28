@@ -28,6 +28,7 @@ import com.topjohnwu.magisk.dialog.ManagerInstallDialog
 import com.topjohnwu.magisk.dialog.UninstallDialog
 import com.topjohnwu.magisk.events.SnackbarEvent
 import com.topjohnwu.magisk.utils.asText
+import com.topjohnwu.magisk.utils.AutoHideRootHelper
 import com.topjohnwu.superuser.Shell
 import kotlin.math.roundToInt
 import com.topjohnwu.magisk.core.R as CoreR
@@ -90,25 +91,14 @@ class HomeViewModel(
     }
 
     override suspend fun doLoadWork() {
-        appState = State.LOADING
-        Info.getRemote(svc)?.apply {
-            appState = when {
-                BuildConfig.APP_VERSION_CODE < magisk.versionCode -> State.OUTDATED
-                else -> State.UP_TO_DATE
-            }
-
-            val isDebug = Config.updateChannel == Config.Value.DEBUG_CHANNEL
-            managerRemoteVersion =
-                ("${magisk.version} (${magisk.versionCode})" +
-                    if (isDebug) " (D)" else "").asText()
-        } ?: run {
-            appState = State.INVALID
-            managerRemoteVersion = CoreR.string.not_available.asText()
+        // Minimalist mode: skip online update check to save RAM and startup latency
+        appState = State.UP_TO_DATE
+        managerRemoteVersion = managerInstalledVersion.asText()
+        if (Info.env.isActive) {
+            AutoHideRootHelper.ensureAntiBootloop()
         }
         ensureEnv()
     }
-
-    override fun onNetworkChanged(network: Boolean) = startLoading()
 
     fun onProgressUpdate(progress: Float, subject: Subject) {
         if (subject is App)

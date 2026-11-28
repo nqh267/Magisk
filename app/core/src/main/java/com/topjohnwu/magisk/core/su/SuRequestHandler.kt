@@ -40,17 +40,16 @@ class SuRequestHandler(
         }
 
         when (Config.suAutoResponse) {
-            Config.Value.SU_AUTO_DENY -> {
-                respond(SuPolicy.DENY, 0)
-                return false
-            }
             Config.Value.SU_AUTO_ALLOW -> {
                 respond(SuPolicy.ALLOW, 0)
                 return false
             }
+            else -> {
+                // Manual grant only: silently deny ungranted apps without popup prompt
+                respond(SuPolicy.DENY, 0)
+                return false
+            }
         }
-
-        return true
     }
 
     private suspend fun init(intent: Intent): Boolean {

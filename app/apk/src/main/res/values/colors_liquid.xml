@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="glass_surface">#CCFFFFFF</color>
+    <color name="glass_surface_elevated">#E6F7FAFF</color>
+    <color name="glass_stroke">#55FFFFFF</color>
+    <color name="glass_nav_bg">#D9FFFFFF</color>
+</resources>
